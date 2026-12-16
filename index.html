@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLUE ETERNITY // TERMINAL</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            user-select: none;
+        }
+        #terminal {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 16px;
+            line-height: 1.4;
+            height: 90vh;
+            overflow-y: hidden;
+        }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background-color: #00ff41;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        /* Popup Banner */
+        #hacked-banner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 15, 0, 0.95);
+            border: 3px solid #00ff41;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 30px #00ff41;
+            z-index: 10;
+        }
+        #hacked-banner h1 {
+            font-size: 36px;
+            margin: 0 0 20px 0;
+            text-shadow: 0 0 10px #00ff41;
+        }
+        button {
+            background: #00ff41;
+            color: #050505;
+            border: none;
+            padding: 12px 24px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #00cc33;
+        }
+        /* Dossier Window */
+        #dossier-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 700px;
+            background: #0a0a0a;
+            border: 2px solid #00ff41;
+            padding: 20px;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.3);
+            z-index: 20;
+        }
+        .file-tabs {
+            border-bottom: 1px solid #00ff41;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: #000;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            padding: 10px;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+        }
+        .status-msg {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #00cc33;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terminal">INITIALIZING UPLINK TO BLUE ETERNITY MAINFRAME...<br>START TYPING TO INJECT PAYLOAD. PRESS [ENTER] TO BREACH.<br><br><span id="code-output"></span><span class="cursor"></span></div>
+
+    <div id="hacked-banner">
+        <h1>ACCESS GRANTED</h1>
+        <p style="font-size: 20px; margin-bottom: 25px;">YOU HACKED BLUE ETERNITY</p>
+        <button onclick="openDossier()">[ OPEN DOSSIER ]</button>
+    </div>
+
+    <div id="dossier-modal">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">// BLUE ETERNITY: CLASSIFIED DOSSIER</h2>
+            <button onclick="closeDossier()" style="padding: 5px 10px;">X</button>
+        </div>
+        <br>
+        <div class="file-tabs">
+            <button onclick="loadFile('file1')">FILE_01_INTEL.txt</button>
+            <button onclick="loadFile('file2')">FILE_02_TARGETS.txt</button>
+            <button onclick="loadFile('file3')">FILE_03_SECRET.txt</button>
+        </div>
+        <p id="current-filename" style="margin: 5px 0; font-weight: bold;">Viewing: FILE_01_INTEL.txt</p>
+        <textarea id="file-content" placeholder="Enter classified information here..."></textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <span class="status-msg" id="save-status">Ready.</span>
+            <button onclick="saveFile()">[ SAVE TO MAINFRAME ]</button>
+        </div>
+    </div>
+
+    <script>
+        const fakeCode = `
+struct group_info init_groups = { .usage = ATOMIC_INIT(2) };
+struct group_info *groups_alloc(int gidsetsize){
+    struct group_info *group_info;
+    int nblocks;
+    int i;
+    nblocks = (gidsetsize + NGROUPS_PER_BLOCK - 1) / NGROUPS_PER_BLOCK;
+    nblocks = nblocks ? : 1;
+    group_info = kmalloc(sizeof(*group_info) + nblocks*sizeof(gid_t *), GFP_USER);
+    if (!group_info) return NULL;
+    group_info->ngroups = gidsetsize;
+    group_info->nblocks = nblocks;
+    atomic_set(&group_info->usage, 1);
+    // BYPASSING BLUE ETERNITY FIREWALL LAYER 7...
+    // INJECTING SQL PAYLOAD: 0x8F9A2C4B...
+    for (i = 0; i < nblocks; i++) {
+        gid_t *b;
+        b = (void *)__get_free_page(GFP_USER);
+        if (!b) goto out_undo_partial_alloc;
+        group_info->blocks[i] = b;
+    }
+    return group_info;
+}
+EXPORT_SYMBOL(groups_alloc);
+void decrypt_mainframe_node(uint64_t *hash_key, char *target_ip) {
+    printf("[+] OVERRIDING SECURITY PROTOCOL ON %s\\n", target_ip);
+    while(*hash_key != 0x00000000) {
+        *hash_key = (*hash_key >> 1) ^ 0xDEADBEEF;
+    }
+    // ROOT ACCESS ACQUIRED: BLUE_ETERNITY_CORE
+}
+`;
+        let index = 0;
+        let isHacked = false;
+        let currentFile = 'file1';
+        const codeOutput = document.getElementById('code-output');
+        const terminal = document.getElementById('terminal');
+
+        // Default secret files
+        const defaultFiles = {
+            file1: "PROJECT: BLUE ETERNITY\nSTATUS: COMPROMISED\n\n[Add your secret intel here...]",
+            file2: "HIGH VALUE TARGETS:\n- Node 01: [REDACTED]\n- Node 02: [REDACTED]",
+            file3: "ENCRYPTED NOTES:\n[Type secret info and click Save]"
+        };
+
+        document.addEventListener('keydown', function(e) {
+            if (isHacked) return;
+
+            if (e.key === 'Enter') {
+                isHacked = true;
+                document.getElementById('hacked-banner').style.display = 'block';
+            } else {
+                // Add a chunk of fake code on every keypress
+                const chunkSize = Math.floor(Math.random() * 15) + 10;
+                codeOutput.textContent += fakeCode.slice(index, index + chunkSize);
+                index += chunkSize;
+                if (index >= fakeCode.length) index = 0;
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        });
+
+        function openDossier() {
+            document.getElementById('hacked-banner').style.display = 'none';
+            document.getElementById('dossier-modal').style.display = 'block';
+            loadFile('file1');
+        }
+
+        function closeDossier() {
+            document.getElementById('dossier-modal').style.display = 'none';
+            document.getElementById('hacked-banner').style.display = 'block';
+        }
+
+        function loadFile(fileId) {
+            currentFile = fileId;
+            const names = {
+                file1: 'FILE_01_INTEL.txt',
+                file2: 'FILE_02_TARGETS.txt',
+                file3: 'FILE_03_SECRET.txt'
+            };
+            document.getElementById('current-filename').textContent = 'Viewing: ' + names[fileId];
+            
+            // Load from browser memory or use default
+            const savedData = localStorage.getItem('blue_eternity_' + fileId);
+            document.getElementById('file-content').value = savedData !== null ? savedData : defaultFiles[fileId];
+            document.getElementById('save-status').textContent = 'File loaded.';
+        }
+
+        function saveFile() {
+            const content = document.getElementById('file-content').value;
+            localStorage.setItem('blue_eternity_' + currentFile, content);
+            document.getElementById('save-status').textContent = 'SAVED TO LOCAL MAINFRAME.';
+        }
+    </script>
+</body>
+</html>
